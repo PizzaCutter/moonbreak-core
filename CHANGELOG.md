@@ -2,6 +2,11 @@
 
 Additive changes only: a game has one copy of this plugin and every Moonbreak plugin must build against it.
 
+## 0.1.1 (2026-12-22)
+
+- `tools/compile_matrix.sh`: builds plugins alone in a throwaway project under Nullable x ImplicitUsings x
+  {Debug, ExportRelease}; every Moonbreak plugin must come out with 0 warnings in all 8 combos.
+
 ## 0.1.0 (2026-12-22)
 
 First release: the helpers the Moonbreak plugins each carried a copy of.
