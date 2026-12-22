@@ -29,7 +29,7 @@ Builds warning-free with `<Nullable>` and `<ImplicitUsings>` on or off, in edito
 | `SafeLoad` | `SafeLoad.cs` | `Load<T>(path)` that never throws: re-binds a script-less cached resource (what a C# rebuild leaves in the editor cache) with `CacheMode.Replace`, skips a file that still won't bind with one log line, skips other types silently (or reports them via the `out Outcome` overload). `Files(folder, recursive)` (`.tres`/`.res`, `.remap`-aware), `Folder<T>`, `EnsureSlash`, `IsUnbound`. |
 | Reload-safe editor plugin | `ReloadSafeEditorImpl.cs`, `editor_plugin_host.gd` | The GDScript-owned `EditorPlugin` + C# impl node pattern that survives C# assembly reloads (see below). Editor only (`#if TOOLS`). |
 | `RealTime`, `RealTimeStep` | `RealTime.cs` | Unscaled time that keeps running through hit-stop (`Engine.TimeScale = 0`) and pause: `RealTime.Seconds`, and a per-frame delta clamped to `MaxStep` (0.1 s) so a breakpoint never integrates one giant step. |
-| `CosmeticRandom` | `CosmeticRandom.cs` | One randomized `RandomNumberGenerator` for cosmetics (sound jitter, shake noise, damage-number scatter), so they never draw from the seeded gameplay stream (`GD.Randf`) and shift a replay. |
+| `CosmeticRandom` | `CosmeticRandom.cs` | A randomized stream for cosmetics (shake noise, damage-number scatter): `Randf`, `RandfRange`, `RandiRange`, `Randi`, so they never draw from the seeded gameplay stream (`GD.Randf`) and shift a replay. Backed by `System.Random.Shared`, not a Godot object (a static Godot object makes the engine report leaks at exit); an API that takes a `RandomNumberGenerator` keeps its own node-owned instance. |
 
 ## API in five lines
 
