@@ -57,6 +57,14 @@ public static class SafeLoad
         if (!IsUnbound(loaded))
         {
             outcome = Outcome.OtherType;
+            if (IsEditorPlaceholder(loaded))
+            {
+                // A script without [Tool] runs as a placeholder in the editor: the instance is a plain
+                // Resource, so it never matches T and every file would be skipped without a word.
+                GD.PrintErr(
+                    $"[{label}] skipped '{path}': its script ({loaded!.GetScript().As<Script>()?.ResourcePath}) is not a [Tool] script, " +
+                    $"so the editor cannot instance it as {typeof(T).Name}. Add [Tool] to the resource class.");
+            }
             return null;
         }
         if (!bForceReplace)
@@ -121,6 +129,11 @@ public static class SafeLoad
 
     /// <summary>Null (the file failed to load) or the plain Resource a C# script loses its binding to. Not a
     /// typed resource of another kind: those are legitimate neighbours, not errors.</summary>
+    /// <summary>True for a resource whose script is attached but not running: in the editor, a C# script without
+    /// <c>[Tool]</c> gets a placeholder instance, so the managed object is a plain <see cref="Resource"/>.</summary>
+    public static bool IsEditorPlaceholder(Resource? loaded) => loaded != null && Engine.IsEditorHint()
+        && loaded.GetType() == typeof(Resource) && loaded.GetScript().VariantType != Variant.Type.Nil;
+
     public static bool IsUnbound(Resource? loaded) => loaded == null || (loaded.GetType() == typeof(Resource) && loaded.GetScript().VariantType == Variant.Type.Nil);
 
     private static void Walk(string folder, bool bRecursive, string label, bool bReportMissing, List<string> found, HashSet<string> seen)

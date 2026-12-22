@@ -2,6 +2,11 @@
 
 Additive changes only: a game has one copy of this plugin and every Moonbreak plugin must build against it.
 
+## 0.1.2 (2026-12-22)
+
+- `SafeLoad`: a resource whose C# script is not `[Tool]` (a placeholder instance in the editor) is now
+  reported with a fix hint instead of being skipped silently. New `SafeLoad.IsEditorPlaceholder`.
+
 ## 0.1.1 (2026-12-22)
 
 - `tools/compile_matrix.sh`: builds plugins alone in a throwaway project under Nullable x ImplicitUsings x
