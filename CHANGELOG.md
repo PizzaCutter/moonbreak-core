@@ -2,6 +2,12 @@
 
 Additive changes only: a game has one copy of this plugin and every Moonbreak plugin must build against it.
 
+## 0.2.0 (2026-12-26)
+
+- New: `Timeline`, a history of what the game did (any system records to its own channel), and `TimelineWindow`, a
+  desktop window that shows it as lanes on a time axis with a filterable list and details. `TimelineHost.Ensure` turns
+  it on in running debug builds; F2 or `TimelineHost.Toggle` opens the window.
+
 ## 0.1.2 (2026-12-22)
 
 - `SafeLoad`: a resource whose C# script is not `[Tool]` (a placeholder instance in the editor) is now

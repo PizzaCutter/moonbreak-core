@@ -30,6 +30,7 @@ Builds warning-free with `<Nullable>` and `<ImplicitUsings>` on or off, in edito
 | Reload-safe editor plugin | `ReloadSafeEditorImpl.cs`, `editor_plugin_host.gd` | The GDScript-owned `EditorPlugin` + C# impl node pattern that survives C# assembly reloads (see below). Editor only (`#if TOOLS`). |
 | `RealTime`, `RealTimeStep` | `RealTime.cs` | Unscaled time that keeps running through hit-stop (`Engine.TimeScale = 0`) and pause: `RealTime.Seconds`, and a per-frame delta clamped to `MaxStep` (0.1 s) so a breakpoint never integrates one giant step. |
 | `CosmeticRandom` | `CosmeticRandom.cs` | A randomized stream for cosmetics (shake noise, damage-number scatter): `Randf`, `RandfRange`, `RandiRange`, `Randi`, so they never draw from the seeded gameplay stream (`GD.Randf`) and shift a replay. Backed by `System.Random.Shared`, not a Godot object (a static Godot object makes the engine report leaks at exit); an API that takes a `RandomNumberGenerator` keeps its own node-owned instance. |
+| Debug timeline | `timeline/` | `Timeline.Add(channel, name)` records what happened (sounds, effects, animation triggers), `TimelineWindow` shows the history (see below). Running debug builds only. |
 
 ## API in five lines
 
@@ -91,6 +92,33 @@ func _exit_tree() -> void:
 `IsInitialized()` compares a per-instance id set by `MarkInitialized()` against a static id that is new on
 every assembly load, so it turns false after any reload. `ensure_impl()` reuses a still-valid impl node
 (its exported fields survive a reload and can carry UI state) and creates a fresh one only when it is gone.
+
+## Debug timeline
+
+A history of the last 4000 things the game did, to look back at after something went wrong. A plugin or game records to
+its own channel; the viewer needs no changes for a new one.
+
+```csharp
+TimelineHost.Ensure(GetTree());                  // once, e.g. in an autoload's _Ready; does nothing in the editor and in release builds
+if (Timeline.bRecording)                         // keeps the cost out of release builds
+{
+    TimelineEntry entry = Timeline.Add("vfx", "explosion").Lasting(0.8);   // a lane "explosion" in channel "vfx"
+    entry.Note = "large";                        // shown in the list row
+    entry.Detail("Scale", "1.5");                // a line in the detail pane
+    entry.Replay = () => SpawnExplosion();       // optional Replay button
+}
+Timeline.Add("vfx", "sparks").Problem(TimelineStatus.Dropped, "pool is empty");   // asked for, did not happen
+TimelineHost.Toggle();                           // open or close the window from a console command or button
+```
+
+Something without a known end is `Lasting(TimelineEntry.Open)` until `Finish()`. Each entry stores the game code that
+asked for it; engine and `Moonbreak.*` frames are left out, and so is any game helper marked `[StackTraceHidden]`.
+Mouse, key and gamepad presses in the main window are recorded as channel `input` (inside a text field only that
+someone typed), so a press with nothing after it shows up too.
+
+The window: F2 opens and closes it (Input Map action `timeline_toggle` to change that). It follows the game while
+*Live*; picking an entry or dragging the lanes freezes it, Space goes back to live. Wheel = zoom, wheel over the lane
+names or with Shift = scroll the lanes, Up / Down = step through the list, Ctrl +/- = window scale.
 
 ## Hooks a game implements
 
